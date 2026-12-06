@@ -26,14 +26,6 @@ export default defineConfig({
     extends: [preset],
     ignorePatterns,
     options: { typeAware: true, typeCheck: true },
-    overrides: [
-      {
-        // An ambient Workerd module declaration must be a script in the Node host type program.
-        files: ['tests/workerd-runtime.d.ts'],
-        plugins: ['import'],
-        rules: { 'import/unambiguous': 'off' },
-      },
-    ],
   },
   run: {
     tasks: {

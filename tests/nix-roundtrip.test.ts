@@ -8,7 +8,7 @@ import { command, runTest } from './support.ts'
 
 class NixCommandFailed extends Data.TaggedError('NixCommandFailed')<{ exitCode: number; stderr: string }> {}
 
-// oxlint-disable-next-line eslint/max-lines-per-function, eslint/max-statements -- The real Nix round trip checks upload and pull credentials against one ephemeral S3 store and compares the resulting bytes.
+// oxlint-disable-next-line eslint/max-statements -- The real Nix round trip checks upload and pull credentials against one ephemeral S3 store and compares the resulting bytes.
 const nixRoundTrip = Effect.gen(function* () {
   const runtime = yield* cacheRuntime()
   const fs = yield* FileSystem.FileSystem

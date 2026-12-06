@@ -15,7 +15,6 @@ import {
 } from './cache-fixture.ts'
 import { runTest } from './support.ts'
 
-// oxlint-disable-next-line eslint/max-lines-per-function -- These scenarios share the workerd fault-injection fixture and runtime setup.
 describe('cache failure responses', () => {
   beforeAll(async () => {
     await runTest(workerBundle)

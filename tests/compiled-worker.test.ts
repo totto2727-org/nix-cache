@@ -9,7 +9,6 @@ const username = '読者'
 const password = '秘密🔑'
 const authorization = `Basic ${Base64.encode(`${username}:${password}`)}`
 
-// oxlint-disable-next-line eslint/max-lines-per-function, eslint/max-statements -- Authentication, cold read, cache fill, and warm read must run against the same compiled workerd instance.
 const compiledWorkerScenario = Effect.gen(function* () {
   const runtime = yield* cacheRuntime(undefined, { password, username })
   // Dispatch and response objects belong to the real workerd test boundary.

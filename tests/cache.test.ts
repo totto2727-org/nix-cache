@@ -18,7 +18,7 @@ import { runTest } from './support.ts'
 const challengesBasic = (header: string | null): boolean =>
   Option.exists(Option.fromNullishOr(header), String.includes('Basic'))
 
-// oxlint-disable-next-line eslint/max-lines-per-function, eslint/max-statements -- These HTTP scenarios share one compiled Worker fixture and a single Vitest lifecycle owner.
+// oxlint-disable-next-line eslint/max-lines-per-function -- These HTTP scenarios share one compiled Worker fixture and a single Vitest lifecycle owner.
 describe('cache', () => {
   beforeAll(async () => {
     await runTest(workerBundle)
