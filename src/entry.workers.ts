@@ -23,6 +23,7 @@ export default Worker.make(
     })
     const accountId = yield* bucket.accountId
     const bucketName = yield* bucket.bucketName
+    // oxlint-disable-next-line rules/no-effect-provide -- The Worker entry is the composition root binding Cloudflare R2 access.
     const reader = yield* Cloudflare.R2.ReadBucket(bucket).pipe(Effect.provide(Cloudflare.R2.ReadBucketBinding))
     // Alchemy binds Config.Redacted reads as secret_text, not public build-time defines.
     const username = yield* Config.Redacted('NIX_CACHE_USERNAME')
@@ -52,6 +53,7 @@ export default Worker.make(
           Layer.succeed(CacheStorage, responseCache),
           Layer.succeed(CacheReader, readerConfig),
         )
+        // oxlint-disable-next-line rules/no-effect-provide -- The Worker fetch handler provides request-scoped services at the composition root.
         const routes = CacheRoutes.pipe(HttpRouter.provideRequest(services))
         const http = yield* HttpRouter.toHttpEffect(routes)
         return yield* http

@@ -197,8 +197,8 @@ const readObject = (
     const object = yield* bucket.get(input.key, {
       ...(Option.isSome(prepared.plan.expectedEtag)
         ? { onlyIf: { etagMatches: prepared.plan.expectedEtag.value } }
-        : {}),
-      ...(Option.isSome(prepared.plan.range) ? { range: prepared.plan.range.value } : {}),
+        : undefined),
+      ...(Option.isSome(prepared.plan.range) ? { range: prepared.plan.range.value } : undefined),
     })
     if (!object) {
       return reply(Status.notFound)

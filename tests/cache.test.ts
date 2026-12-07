@@ -1,6 +1,6 @@
+import { beforeAll, describe, expect, test } from '@effect/vitest'
 import { Array, Effect, Option, String } from 'effect'
 import { Base64 } from 'effect/encoding'
-import { beforeAll, describe, expect, test } from 'vite-plus/test'
 
 import {
   bodyBytes,

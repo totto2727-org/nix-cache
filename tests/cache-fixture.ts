@@ -123,16 +123,16 @@ type NativeResponse = Awaited<ReturnType<Miniflare['dispatchFetch']>>
 export const request = (
   runtime: Miniflare,
   path: string,
-  init: {
+  init?: {
     method?: string
     body?: string
     headers?: Record<string, string>
-  } = {},
+  },
 ): Effect.Effect<NativeResponse> =>
   Effect.promise(async () =>
     runtime.dispatchFetch(`https://cache.example.com/${path}`, {
       ...init,
-      headers: { authorization, ...init.headers },
+      headers: { authorization, ...init?.headers },
     }),
   )
 export const text = (response: NativeResponse): Effect.Effect<string> => Effect.promise(async () => response.text())

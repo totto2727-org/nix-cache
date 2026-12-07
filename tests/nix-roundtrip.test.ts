@@ -1,7 +1,7 @@
+import { describe, expect, test } from '@effect/vitest'
 import type { PlatformError } from 'effect'
 import { Config, Data, Effect, FileSystem, Path, Schema } from 'effect'
 import type { ChildProcess, ChildProcessSpawner } from 'effect/process'
-import { describe, expect, test } from 'vite-plus/test'
 
 import { cacheRuntime } from './cache-fixture.ts'
 import { command, runTest } from './support.ts'
@@ -19,11 +19,11 @@ const nixRoundTrip = Effect.gen(function* () {
     prefix: 'nix-roundtrip-',
   })
   const inheritedConfig = yield* Config.String('NIX_CONFIG').pipe(Config.withDefault(''))
-  const execute = (args: Readonly<string[]>, options: ChildProcess.CommandOptions = {}): ReturnType<typeof command> =>
+  const execute = (args: Readonly<string[]>, options?: ChildProcess.CommandOptions): ReturnType<typeof command> =>
     command('nix', args, {
       ...options,
       env: {
-        ...options.env,
+        ...options?.env,
         NIX_CONFIG: `${inheritedConfig}\nnarinfo-cache-positive-ttl = 0\nnarinfo-cache-negative-ttl = 0\n`,
         XDG_CACHE_HOME: path.join(directory, 'nix-cache'),
       },

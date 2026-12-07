@@ -75,9 +75,11 @@ const writeArtifact = Effect.gen(function* () {
 })
 
 const nodeBuild = writeArtifact.pipe(
+  // oxlint-disable-next-line rules/no-effect-provide -- This CLI script is the offline build composition root.
   Effect.provide(scopedArtifacts(workerId)),
   provideFreshArtifactStore,
   Effect.scoped,
+  // oxlint-disable-next-line rules/no-effect-provide -- This CLI script provides Node services at the composition root.
   Effect.provide(NodeServices.layer),
 )
 

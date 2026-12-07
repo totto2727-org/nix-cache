@@ -1,6 +1,6 @@
 import { BrowserCrypto } from '@effect/platform-browser'
+import { describe, expect, test, vi } from '@effect/vitest'
 import { Cause, Effect, PlatformError } from 'effect'
-import { describe, expect, test, vi } from 'vite-plus/test'
 
 // oxlint-disable-next-line import/no-relative-parent-imports -- Exercise the same credential adapter used by the Worker.
 import { credentialsMatch } from '../src/cloudflare-storage.ts'
@@ -32,6 +32,7 @@ describe('credential comparison', () => {
       // NodeServices supplies the digest. Provide the Workers comparator through BrowserCrypto.
       const timingSafeEqual = vi.fn<(left: Uint8Array, right: Uint8Array) => boolean>().mockReturnValue(matches)
       const program = credentialsMatch(supplied, expected).pipe(
+        // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides a mocked WebCrypto comparator.
         Effect.provideService(BrowserCrypto.WebCrypto, withNativeComparator(timingSafeEqual)),
       )
       await expect(runTest(program)).resolves.toBe(matches)
@@ -49,7 +50,9 @@ describe('credential comparison', () => {
     expect.hasAssertions()
     const timingSafeEqual = vi.fn<() => boolean>()
     const program = credentialsMatch('secret', 'secret').pipe(
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness injects the failing Crypto fixture.
       Effect.provide(failedCryptoLayer),
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides a mocked WebCrypto comparator.
       Effect.provideService(BrowserCrypto.WebCrypto, withNativeComparator(timingSafeEqual)),
     )
     await expect(runTest(program)).rejects.toBeInstanceOf(PlatformError.PlatformError)
@@ -59,6 +62,7 @@ describe('credential comparison', () => {
   test('fails when the native comparison extension is unavailable', async () => {
     expect.hasAssertions()
     const program = credentialsMatch('secret', 'secret').pipe(
+      // oxlint-disable-next-line rules/no-effect-provide -- The test harness provides a WebCrypto stub without timingSafeEqual.
       Effect.provideService(BrowserCrypto.WebCrypto, withNativeComparator()),
     )
     await expect(runTest(program)).rejects.toBeInstanceOf(Cause.UnknownError)

@@ -9,11 +9,11 @@ const state = Layer.unwrap(
   Stage.pipe(Effect.map((stage) => (stage === productionStage ? Cloudflare.state() : localState()))),
 )
 
-// oxlint-disable-next-line import/no-default-export -- The Alchemy CLI loads the Stack as the configuration module default.
 export default Stack(
   stackName,
   { providers: Cloudflare.providers(), state },
   Effect.gen(function* () {
+    // oxlint-disable-next-line rules/no-effect-provide -- The Alchemy stack entry is the deployment composition root.
     const worker = yield* Worker.pipe(Effect.provide(workerLayer))
     return { url: worker.url }
   }),

@@ -7,9 +7,12 @@ import { Miniflare } from 'miniflare'
 
 export const runTest = async <A, E>(
   program: Effect.Effect<A, E, NodeServices.NodeServices | Scope.Scope>,
-): Promise<A> =>
+): Promise<A> => {
+  // oxlint-disable-next-line rules/no-effect-provide -- The test runner harness provides NodeServices for each test Effect.
+  const provided = program.pipe(Effect.scoped, Effect.provide(NodeServices.layer))
   // oxlint-disable-next-line rules/no-effect-runtime-run -- Each Vitest test owns one scoped Effect runtime and awaits its completion.
-  Effect.runPromise(program.pipe(Effect.scoped, Effect.provide(NodeServices.layer)))
+  return Effect.runPromise(provided)
+}
 
 // Miniflare exposes Promise-based runtime lifecycle and Cloudflare bindings.
 export const miniflare = (options: MiniflareOptions): Effect.Effect<Miniflare, never, Scope.Scope> =>
@@ -28,7 +31,7 @@ interface CommandResult {
 export const command = (
   name: string,
   args: Readonly<string[]>,
-  options: ChildProcess.CommandOptions = {},
+  options?: ChildProcess.CommandOptions,
 ): Effect.Effect<CommandResult, PlatformError.PlatformError, ChildProcessSpawner.ChildProcessSpawner> =>
   Effect.scoped(
     Effect.gen(function* () {

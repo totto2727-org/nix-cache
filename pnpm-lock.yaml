@@ -184,7 +184,7 @@ importers:
         version: 4.0.6(effect@4.0.6)(redis@6.3.0)
       alchemy:
         specifier: ^2.0.0-beta.81
-        version: 2.0.0-beta.81(@effect/platform-node@4.0.6(effect@4.0.6)(redis@6.3.0))(@types/node@24.19.1)(@voidzero-dev/vite-plus-core@1.1.0(@types/node@24.19.1)(typescript@7.0.2)(yaml@2.9.1))(effect@4.0.6)(hono@4.11.4)(typescript@7.0.2)(ws@8.22.0)
+        version: 2.0.0-beta.81(@effect/platform-node@4.0.6(effect@4.0.6)(redis@6.3.0))(@effect/vitest@4.2.0(effect@4.0.6)(vitest@5.0.3))(@types/node@24.19.1)(@voidzero-dev/vite-plus-core@1.1.0(@types/node@24.19.1)(typescript@7.0.2)(yaml@2.9.1))(effect@4.0.6)(hono@4.11.4)(typescript@7.0.2)(ws@8.22.0)
       effect:
         specifier: ^4.0.6
         version: 4.0.6
@@ -192,6 +192,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261009.1
         version: 5.20261009.1
+      '@effect/vitest':
+        specifier: ^4.0.6
+        version: 4.2.0(effect@4.0.6)(vitest@5.0.3)
       '@totto2727/gitignore-patterns':
         specifier: ^0.1.0
         version: 0.1.0
@@ -477,6 +480,12 @@ packages:
     resolution: {integrity: sha512-/s0hoRu0/J3Xdp2PoUAsNEc1AwFb+Y9rldXVkZmtdcOSnrx3Vo9DsZaCSK6+qLbhI10jjJftzmmtFtLrUqAwIw==}
     peerDependencies:
       effect: ^4.0.6
+
+  '@effect/vitest@4.2.0':
+    resolution: {integrity: sha512-Aifs7PrGY+6tSYrUjHsnWsdA/DY3RmPiwom0kIbF4U7pf3KwVPe5OllrBhUTQabdFiS4+trc76rPbPEwQBWIfA==}
+    peerDependencies:
+      effect: ^4.2.0
+      vitest: 5.0.3
 
   '@electric-sql/pglite-socket@0.0.20':
     resolution: {integrity: sha512-J5nLGsicnD9wJHnno9r+DGxfcZWh+YJMCe0q/aCgtG6XOm9Z7fKeite8IZSNXgZeGltSigM9U/vAWZQWdgcSFg==}
@@ -2721,6 +2730,11 @@ snapshots:
     dependencies:
       effect: 4.0.6
 
+  '@effect/vitest@4.2.0(effect@4.0.6)(vitest@5.0.3)':
+    dependencies:
+      effect: 4.0.6
+      vitest: 5.0.3(@types/node@24.19.1)(@vitest/browser-preview@5.0.3)(@vitest/ui@5.0.3(vitest@5.0.3))(@voidzero-dev/vite-plus-core@1.1.0(@types/node@24.19.1)(typescript@7.0.2)(yaml@2.9.1))
+
   '@electric-sql/pglite-socket@0.0.20(@electric-sql/pglite@0.3.15)':
     dependencies:
       '@electric-sql/pglite': 0.3.15
@@ -3576,7 +3590,7 @@ snapshots:
 
   '@yuku-toolchain/types@0.9.5': {}
 
-  alchemy@2.0.0-beta.81(@effect/platform-node@4.0.6(effect@4.0.6)(redis@6.3.0))(@types/node@24.19.1)(@voidzero-dev/vite-plus-core@1.1.0(@types/node@24.19.1)(typescript@7.0.2)(yaml@2.9.1))(effect@4.0.6)(hono@4.11.4)(typescript@7.0.2)(ws@8.22.0):
+  alchemy@2.0.0-beta.81(@effect/platform-node@4.0.6(effect@4.0.6)(redis@6.3.0))(@effect/vitest@4.2.0(effect@4.0.6)(vitest@5.0.3))(@types/node@24.19.1)(@voidzero-dev/vite-plus-core@1.1.0(@types/node@24.19.1)(typescript@7.0.2)(yaml@2.9.1))(effect@4.0.6)(hono@4.11.4)(typescript@7.0.2)(ws@8.22.0):
     dependencies:
       '@alchemy.run/cloudflare-runtime': 2.0.0-beta.81(@distilled.cloud/cloudflare@1.0.0-rc.13(effect@4.0.6))(@effect/platform-node@4.0.6(effect@4.0.6)(redis@6.3.0))(@types/node@24.19.1)(@voidzero-dev/vite-plus-core@1.1.0(@types/node@24.19.1)(typescript@7.0.2)(yaml@2.9.1))(effect@4.0.6)(rolldown@1.2.5)(typescript@7.0.2)
       '@alchemy.run/floci': 2.0.0-beta.81(effect@4.0.6)
@@ -3617,6 +3631,7 @@ snapshots:
       yaml: 2.9.1
     optionalDependencies:
       '@effect/platform-node': 4.0.6(effect@4.0.6)(redis@6.3.0)
+      '@effect/vitest': 4.2.0(effect@4.0.6)(vitest@5.0.3)
       vite: '@voidzero-dev/vite-plus-core@1.1.0(@types/node@24.19.1)(typescript@7.0.2)(yaml@2.9.1)'
       ws: 8.22.0
     transitivePeerDependencies:

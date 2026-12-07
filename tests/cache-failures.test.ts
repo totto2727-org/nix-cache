@@ -1,5 +1,5 @@
+import { beforeAll, describe, expect, test } from '@effect/vitest'
 import { Array, Effect } from 'effect'
-import { beforeAll, describe, expect, test } from 'vite-plus/test'
 
 import {
   bodyBytes,

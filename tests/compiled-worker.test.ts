@@ -1,6 +1,6 @@
+import { describe, expect, test } from '@effect/vitest'
 import { Effect } from 'effect'
 import { Base64 } from 'effect/encoding'
-import { describe, expect, test } from 'vite-plus/test'
 
 import { cacheRuntime, getBucket } from './cache-fixture.ts'
 import { runTest } from './support.ts'

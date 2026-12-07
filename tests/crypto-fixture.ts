@@ -17,4 +17,5 @@ const failingCrypto = Layer.effect(
   })),
 )
 
+// oxlint-disable-next-line rules/no-effect-provide -- This test fixture composes a failing Crypto layer over BrowserCrypto.
 export const failedCryptoLayer: Layer.Layer<Crypto.Crypto> = failingCrypto.pipe(Layer.provide(BrowserCrypto.layer))

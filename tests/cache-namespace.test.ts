@@ -1,5 +1,5 @@
+import { describe, expect, test } from '@effect/vitest'
 import { Effect, String } from 'effect'
-import { describe, expect, test } from 'vite-plus/test'
 
 import { cacheRuntime, getBucket, infoKey, request } from './cache-fixture.ts'
 import { runTest } from './support.ts'
