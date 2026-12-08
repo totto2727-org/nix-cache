@@ -27,7 +27,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-          persist-credentials: false
       - uses: totto2727-org/monorepo/.github/actions/setup-nix@main
         with:
           dev-shell: ci
