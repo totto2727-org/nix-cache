@@ -1,0 +1,242 @@
+// Formal specification of the Nix Binary Cache HTTP policy.
+// Mirrors src/cache.ts and src/http-policy.ts 1-to-1:
+// - Read-only HTTP methods: GET and HEAD allowed; PUT and other write methods rejected with 405 after auth
+// - Route allowlist: /nix-cache-info, /:name.narinfo, /nar/:segment (query strings and other paths rejected with 404)
+// - Auth-first: Basic authentication runs before any Cache API or R2 lookup, even on warm cache
+// - Cache API: only non-conditional, non-ranged 200 GET responses are cached (TTL: 60s / 300s / 1y)
+// - Client response headers: every client response carries Cache-Control: private, no-store and Vary: Authorization
+
+@requirement("REQ-NC-000", "Nix binary cache HTTP authentication, read-only method enforcement, path allowlist, and private caching contract")
+spec NixCacheHttpPolicy {
+  enum Phase {
+    Idle, Handled
+  }
+
+  enum RouteKind {
+    RNixCacheInfo, RNarInfo, RNar, RDisallowed
+  }
+
+  enum Method {
+    MGet, MHead, MPut
+  }
+
+  enum AuthState {
+    AuthOk, AuthUnauthorized, AuthConfigError
+  }
+
+  enum ReadScenario {
+    PlainWarmHit, PlainR2Present, ConditionalOrRange, R2Missing, R2Error
+  }
+
+  enum CacheTtl {
+    TtlNone, Ttl60s, Ttl300s, Ttl1y
+  }
+
+  enum Outcome {
+    Pending,
+    Ok200,
+    ConditionalOrPartial,
+    Unauthorized401,
+    NotFound404,
+    MethodNotAllowed405,
+    BadGateway502,
+    Unavailable503
+  }
+
+  state {
+    phase: Phase,
+    route: RouteKind,
+    method: Method,
+    auth: AuthState,
+    scenario: ReadScenario,
+    cache_checked: Bool,
+    r2_accessed: Bool,
+    cache_written: Bool,
+    cache_ttl: CacheTtl,
+    client_private_headers: Bool,
+    outcome: Outcome
+  }
+
+  init {
+    phase = Idle
+    route = RNixCacheInfo
+    method = MGet
+    auth = AuthOk
+    scenario = PlainR2Present
+    cache_checked = false
+    r2_accessed = false
+    cache_written = false
+    cache_ttl = TtlNone
+    client_private_headers = true
+    outcome = Pending
+  }
+
+  @requirement("REQ-NC-001", "Enforce Basic auth before cache/R2 lookup, read-only methods, route allowlist, caching TTLs, and private client headers")
+  action handle_request(
+  req_route: RouteKind,
+  req_method: Method,
+  req_auth: AuthState,
+  req_scenario: ReadScenario
+  ) {
+    requires phase == Idle
+    phase = Handled
+    route = req_route
+    method = req_method
+    auth = req_auth
+    scenario = req_scenario
+    client_private_headers = true
+
+    if req_route != RDisallowed and req_auth == AuthOk and req_method != MPut and req_scenario != ConditionalOrRange {
+      cache_checked = true
+    }
+
+    else {
+      cache_checked = false
+    }
+
+    if req_route != RDisallowed and req_auth == AuthOk and req_method != MPut and req_scenario != PlainWarmHit {
+      r2_accessed = true
+    }
+
+    else {
+      r2_accessed = false
+    }
+
+    if req_route != RDisallowed and req_auth == AuthOk and req_method == MGet and req_scenario == PlainR2Present {
+      cache_written = true
+      if req_route == RNixCacheInfo {
+        cache_ttl = Ttl60s
+      }
+
+      else {
+        if req_route == RNarInfo {
+          cache_ttl = Ttl300s
+        }
+
+        else {
+          cache_ttl = Ttl1y
+        }
+      }
+    }
+
+    else {
+      cache_written = false
+      cache_ttl = TtlNone
+    }
+
+    if req_route == RDisallowed {
+      outcome = NotFound404
+    }
+
+    else {
+      if req_auth == AuthConfigError {
+        outcome = Unavailable503
+      }
+
+      else {
+        if req_auth == AuthUnauthorized {
+          outcome = Unauthorized401
+        }
+
+        else {
+          if req_method == MPut {
+            outcome = MethodNotAllowed405
+          }
+
+          else {
+            if req_scenario == PlainWarmHit or req_scenario == PlainR2Present {
+              outcome = Ok200
+            }
+
+            else {
+              if req_scenario == ConditionalOrRange {
+                outcome = ConditionalOrPartial
+              }
+
+              else {
+                if req_scenario == R2Missing {
+                  outcome = NotFound404
+                }
+
+                else {
+                  outcome = BadGateway502
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    ensures phase == Handled
+    ensures client_private_headers
+  }
+
+  @requirement("REQ-NC-002", "Reset per-request state for next invocation")
+  action finish_request() {
+    requires phase == Handled
+    phase = Idle
+    outcome = Pending
+    cache_checked = false
+    r2_accessed = false
+    cache_written = false
+    cache_ttl = TtlNone
+    ensures phase == Idle
+  }
+
+  @requirement("REQ-NC-SEC-001", "Unauthenticated or misconfigured requests never consult Cache API or R2, even when the cache is warm")
+  invariant AuthBeforeCacheAndR2 {
+    (phase == Handled and auth != AuthOk) =>(
+    not cache_checked and not r2_accessed and not cache_written
+    )
+  }
+
+  @requirement("REQ-NC-SEC-002", "Write methods such as PUT are rejected with 405 after auth and never access cache or R2")
+  invariant ReadOnlyMethods {
+    (phase == Handled and route != RDisallowed and auth == AuthOk and method == MPut) =>(
+    outcome == MethodNotAllowed405 and not cache_checked and not r2_accessed and not cache_written
+    )
+  }
+
+  @requirement("REQ-NC-SEC-003", "Disallowed routes and query-bearing URLs never access Cache API or R2")
+  invariant AllowedRoutesOnly {
+    (phase == Handled and(cache_checked or r2_accessed)) =>(
+    route != RDisallowed
+    )
+  }
+
+  @requirement("REQ-NC-SEC-004", "Only full 200 OK GET responses are written to Cache API with route-specific TTL")
+  invariant CacheWritePolicy {
+    (phase == Handled and cache_written) =>(
+    method == MGet and outcome == Ok200 and
+    ((route == RNixCacheInfo and cache_ttl == Ttl60s) or
+    (route == RNarInfo and cache_ttl == Ttl300s) or
+    (route == RNar and cache_ttl == Ttl1y))
+    )
+  }
+
+  @requirement("REQ-NC-SEC-005", "Every client response carries Cache-Control: private, no-store and Vary: Authorization")
+  invariant PrivateClientHeaders {
+    phase == Handled => client_private_headers
+  }
+
+  @requirement("REQ-NC-001", "Warm cache hit for authenticated GET is reachable without R2 access")
+  reachable ReachWarmCacheHit {
+    phase == Handled and scenario == PlainWarmHit and cache_checked and not r2_accessed and outcome == Ok200
+  }
+
+  @requirement("REQ-NC-001", "Authenticated PUT is rejected with 405")
+  reachable ReachPutRejected {
+    phase == Handled and method == MPut and outcome == MethodNotAllowed405
+  }
+
+  @requirement("REQ-NC-001", "NAR cache fill with 1-year TTL is reachable")
+  reachable ReachNarCacheFill {
+    phase == Handled and route == RNar and cache_written and cache_ttl == Ttl1y and outcome == Ok200
+  }
+
+  @requirement("REQ-NC-001", "Conditional or ranged GET bypasses cache write")
+  reachable ReachConditionalOrRangeBypass {
+    phase == Handled and method == MGet and outcome == ConditionalOrPartial and not cache_checked and not cache_written
+  }
+}
